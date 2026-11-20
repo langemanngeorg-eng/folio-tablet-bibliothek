@@ -1,0 +1,32 @@
+{
+  "name": "Folio — Digitale PDF-Buchbibliothek",
+  "short_name": "Folio",
+  "description": "Lies PDFs, Lehrbücher und Zeitschriften wie ein echtes Buch mit 3D-Umblätter-Animation — auch offline auf dem Tablet.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2ece0",
+  "theme_color": "#165b89",
+  "lang": "de",
+  "categories": ["books", "education", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

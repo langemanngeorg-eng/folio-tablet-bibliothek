@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d6fa3"/>
+      <stop offset="100%" stop-color="#103e5e"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf9"/>
+      <stop offset="100%" stop-color="#efe6d5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M92 146 C92 132 104 122 120 124 L244 142 C251 143 256 149 256 156 L256 374 C256 374 176 356 112 364 C100 365 92 356 92 344 Z" fill="url(#page)"/>
+  <path d="M420 146 C420 132 408 122 392 124 L268 142 C261 143 256 149 256 156 L256 374 C256 374 336 356 400 364 C412 365 420 356 420 344 Z" fill="url(#page)"/>
+  <rect x="252" y="148" width="8" height="226" fill="rgba(16,62,94,0.22)"/>
+  <path d="M332 132 L368 127 L368 232 L350 214 L332 232 Z" fill="#c85830"/>
+  <g stroke="#948979" stroke-width="10" stroke-linecap="round" opacity="0.55">
+    <line x1="128" y1="190" x2="222" y2="202"/>
+    <line x1="128" y1="226" x2="222" y2="238"/>
+    <line x1="128" y1="262" x2="204" y2="272"/>
+    <line x1="128" y1="298" x2="216" y2="309"/>
+    <line x1="290" y1="262" x2="384" y2="252"/>
+    <line x1="290" y1="298" x2="368" y2="290"/>
+  </g>
+</svg>
