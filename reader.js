@@ -148,7 +148,7 @@ window.FolioReader = (() => {
 
   /* ---------- Zoom ---------- */
   function applyZoom(newZoom) {
-    const clamped = Math.max(0.75, Math.min(2.0, Math.round(newZoom * 100) / 100));
+    const clamped = Math.max(0.75, Math.min(2.5, Math.round(newZoom * 100) / 100));
     state.zoom = clamped;
     el.zoomLayer.style.transform = `scale(${clamped})`;
     el.zoomResetBtn.textContent = `${Math.round(clamped * 100)}%`;
@@ -164,31 +164,52 @@ window.FolioReader = (() => {
     }
   }
 
-  /* ---------- Layout Sizing for Desktop & Tablet ---------- */
+  /* ---------- Layout Sizing for Desktop, Tablet & Smartphone ---------- */
+  function isPhoneViewport() {
+    const shortSide = Math.min(window.innerWidth, window.innerHeight);
+    return shortSide <= 540 || window.innerWidth <= 600;
+  }
+
   function computePageDimensions() {
     const rect = el.viewport.getBoundingClientRect();
     state.lastViewportW = Math.round(rect.width);
     state.lastViewportH = Math.round(rect.height);
 
+    const isPhone = isPhoneViewport();
+    const isPhoneLandscape = isPhone && window.innerWidth > window.innerHeight;
+    el.view.setAttribute("data-phone", isPhone ? "true" : "false");
+    el.view.setAttribute("data-phone-landscape", isPhoneLandscape ? "true" : "false");
+
     const isNarrow =
-      window.innerWidth < 820 || (window.innerHeight > window.innerWidth * 1.15 && window.innerWidth < 1024);
+      isPhone ||
+      window.innerWidth < 820 ||
+      (window.innerHeight > window.innerWidth * 1.15 && window.innerWidth < 1024);
 
-    if (!state.manualMode) {
-      state.mode = isNarrow || state.numPages <= 1 ? "single" : "double";
-    }
-    if (state.numPages <= 1) {
+    if (isPhone || state.numPages <= 1) {
       state.mode = "single";
+    } else if (!state.manualMode) {
+      state.mode = isNarrow ? "single" : "double";
     }
 
-    el.modeDoubleBtn.disabled = state.numPages <= 1;
+    el.modeDoubleBtn.disabled = isPhone || state.numPages <= 1;
     el.modeDoubleBtn.classList.toggle("active", state.mode === "double");
     el.modeSingleBtn.classList.toggle("active", state.mode === "single");
 
     const isSingle = state.mode === "single";
-    const horizPad = window.innerWidth < 720 ? (isSingle ? 44 : 28) : isSingle ? 152 : 132;
-    const vertPad = isSingle ? 38 : 32;
-    const availW = Math.max(240, rect.width - horizPad);
-    const availH = Math.max(300, rect.height - vertPad);
+    let horizPad;
+    let vertPad;
+    if (isPhone) {
+      horizPad = isPhoneLandscape ? 28 : 16;
+      vertPad = isPhoneLandscape ? 12 : 18;
+    } else {
+      horizPad = window.innerWidth < 720 ? (isSingle ? 44 : 28) : isSingle ? 152 : 132;
+      vertPad = isSingle ? 38 : 32;
+    }
+
+    const minAvailW = isPhone ? 140 : 240;
+    const minAvailH = isPhone ? 150 : 300;
+    const availW = Math.max(minAvailW, rect.width - horizPad);
+    const availH = Math.max(minAvailH, rect.height - vertPad);
 
     const spreadFactor = isSingle ? 1 : 2;
     const maxSingleW = availW / spreadFactor;
@@ -200,8 +221,10 @@ window.FolioReader = (() => {
       pageH = pageW / state.pageAspect;
     }
 
-    state.pageWidth = Math.max(210, Math.floor(pageW));
-    state.pageHeight = Math.max(290, Math.floor(pageH));
+    const minPageW = isPhone ? 120 : 210;
+    const minPageH = isPhone ? 150 : 290;
+    state.pageWidth = Math.max(minPageW, Math.floor(pageW));
+    state.pageHeight = Math.max(minPageH, Math.floor(pageH));
   }
 
   /* ---------- Single-Page High-DPI Offscreen LRU Cache ---------- */
@@ -1538,7 +1561,7 @@ window.FolioReader = (() => {
   });
 
   el.modeDoubleBtn.addEventListener("click", async () => {
-    if (state.mode === "double" || state.numPages <= 1 || !state.pdfDoc) return;
+    if (isPhoneViewport() || state.mode === "double" || state.numPages <= 1 || !state.pdfDoc) return;
     const preservePage = state.singleEngine
       ? state.singleEngine.getPendingCommitIndex()
       : state.currentPageIndex;

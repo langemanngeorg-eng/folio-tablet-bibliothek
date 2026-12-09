@@ -1,9 +1,9 @@
 /**
- * Folio Tablet-PWA Service Worker
+ * Folio PWA Service Worker (v2 — Smartphone, Tablet & Desktop)
  * Cacht die App-Shell sowie geöffnete PDFs automatisch für echtes Offline-Lesen
- * auf iPad, Android-Tablet und Desktop.
+ * und aktiviert neue App-Updates automatisch ohne Datenverlust (IndexedDB bleibt unberührt).
  */
-const CACHE_NAME = "folio-pwa-v1";
+const CACHE_NAME = "folio-pwa-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -43,13 +43,18 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {
-    // External fonts: network-first with optional cache fallback
     if (url.hostname.includes("fonts.googleapis.com") || url.hostname.includes("fonts.gstatic.com")) {
       event.respondWith(
         fetch(req)
@@ -66,7 +71,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static heavy assets (vendor JS & starter PDFs): Cache-First for snappy offline reading
+  // Heavy static vendor libraries & starter PDFs: Cache-First for fast offline reading
   if (url.pathname.includes("/vendor/") || url.pathname.endsWith(".pdf")) {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -83,9 +88,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell & library.json: Network-First so updates arrive immediately, offline fallback always ready
+  // App shell & library.json: Network-First (bypassing HTTP cache) so updates arrive immediately!
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();

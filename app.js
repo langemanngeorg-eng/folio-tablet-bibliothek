@@ -37,7 +37,11 @@
     pwaStatusPill: document.getElementById("pwa-status-pill"),
     pwaStatusDot: document.getElementById("pwa-status-dot"),
     pwaStatusText: document.getElementById("pwa-status-text"),
+    pwaRefreshBtn: document.getElementById("pwa-refresh-btn"),
     pwaInstallBtn: document.getElementById("pwa-install-btn"),
+    updateBanner: document.getElementById("update-banner"),
+    updateBannerBtn: document.getElementById("update-banner-btn"),
+    updateBannerDismiss: document.getElementById("update-banner-dismiss"),
     footerStorageNote: document.getElementById("footer-storage-note"),
     brandHome: document.getElementById("brand-home"),
     navPills: document.querySelectorAll(".nav-pill"),
@@ -167,18 +171,110 @@
     window.addEventListener("online", () => {
       updateConnectionStatus();
       showToast("Wieder online.", "success");
+      if (state.swRegistration) {
+        state.swRegistration.update().catch(() => {});
+      }
     });
     window.addEventListener("offline", () => {
       updateConnectionStatus();
       showToast("Offline-Modus aktiv — gespeicherte Bücher bleiben lesbar.", "info");
     });
 
-    // Register Service Worker for true offline capability
+    // Register Service Worker & enable automatic update detection on iOS/Android/Desktop
+    let refreshingForUpdate = false;
+    function applyAppUpdateNow() {
+      if (refreshingForUpdate) return;
+      refreshingForUpdate = true;
+      window.location.reload();
+    }
+
+    function promptOrApplyUpdate(worker) {
+      if (worker && worker.state === "installed" && navigator.serviceWorker.controller) {
+        // Tell waiting worker to activate immediately
+        worker.postMessage({ type: "SKIP_WAITING" });
+      }
+      if (window.FolioReader?.isOpen()) {
+        el.updateBanner?.classList.remove("hidden");
+      } else {
+        el.updateBanner?.classList.remove("hidden");
+      }
+    }
+
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch((err) => {
-        console.warn("Service Worker Registrierung übersprungen:", err);
+      const hadController = Boolean(navigator.serviceWorker.controller);
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController) return; // First-time install, no reload needed
+        if (window.FolioReader?.isOpen()) {
+          el.updateBanner?.classList.remove("hidden");
+        } else {
+          applyAppUpdateNow();
+        }
+      });
+
+      navigator.serviceWorker
+        .register("./sw.js", { updateViaCache: "none" })
+        .then((reg) => {
+          state.swRegistration = reg;
+          if (reg.waiting) {
+            promptOrApplyUpdate(reg.waiting);
+          }
+          reg.addEventListener("updatefound", () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener("statechange", () => {
+              if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                promptOrApplyUpdate(installing);
+              }
+            });
+          });
+          // Proactively check for updates on launch
+          reg.update().catch(() => {});
+        })
+        .catch((err) => {
+          console.warn("Service Worker Registrierung übersprungen:", err);
+        });
+
+      // Check for updates every time the user switches back to the installed PWA
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && navigator.onLine && state.swRegistration) {
+          state.swRegistration.update().catch(() => {});
+        }
       });
     }
+
+    el.updateBannerBtn?.addEventListener("click", () => {
+      if (state.swRegistration?.waiting) {
+        state.swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+      }
+      applyAppUpdateNow();
+    });
+    el.updateBannerDismiss?.addEventListener("click", () => {
+      el.updateBanner?.classList.add("hidden");
+    });
+
+    // Manual "Aktualisieren" button (essential for iOS standalone full-screen PWAs!)
+    el.pwaRefreshBtn?.addEventListener("click", async () => {
+      if (!navigator.onLine) {
+        showToast("Du bist gerade offline — deine gespeicherten Bücher sind weiterhin bereit.", "info");
+        return;
+      }
+      el.pwaRefreshBtn.classList.add("spinning");
+      showToast("Suche nach neuen Updates & Büchern…", "info");
+      try {
+        if (state.swRegistration) {
+          await state.swRegistration.update();
+          if (state.swRegistration.waiting) {
+            state.swRegistration.waiting.postMessage({ type: "SKIP_WAITING" });
+          }
+        }
+        // Reload fresh catalog & shell (IndexedDB user uploads & bookmarks stay 100% untouched!)
+        window.location.reload();
+      } catch {
+        el.pwaRefreshBtn.classList.remove("spinning");
+        window.location.reload();
+      }
+    });
 
     // Capture Android/Desktop native PWA install prompt
     window.addEventListener("beforeinstallprompt", (e) => {

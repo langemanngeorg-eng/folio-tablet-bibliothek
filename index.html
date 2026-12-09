@@ -33,13 +33,20 @@
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
           </svg>
-          Folio Tablet-App · Offline-fähig · PDFs bleiben privat auf deinem Gerät
+          <span class="top-bar-note-text">Folio Web-App · Offline-fähig · PDFs bleiben privat auf deinem Gerät</span>
         </span>
         <div class="top-bar-right">
           <span class="pwa-status-pill" id="pwa-status-pill" title="Verbindungs- und Offline-Status">
             <span class="status-dot" id="pwa-status-dot"></span>
             <span id="pwa-status-text">Offline bereit</span>
           </span>
+          <button id="pwa-refresh-btn" class="top-bar-action top-bar-action-subtle" type="button" title="Nach neuen App-Updates &amp; Büchern suchen">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+            <span>Aktualisieren</span>
+          </button>
           <button id="pwa-install-btn" class="top-bar-action" type="button">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
               <rect x="4" y="2" width="16" height="20" rx="2" />
@@ -237,7 +244,7 @@
 
       <div class="reader-topbar-controls">
         <!-- Double vs Single Page Toggle -->
-        <div class="reader-segmented" role="group" aria-label="Seitenansicht">
+        <div class="reader-segmented reader-mode-toggle" role="group" aria-label="Seitenansicht">
           <button id="mode-double-btn" class="seg-btn active" type="button" title="Doppelseite (Buchansicht)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M2 4h8a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H2z" />
@@ -329,7 +336,7 @@
         </button>
 
         <!-- Fullscreen Toggle -->
-        <button id="fullscreen-btn" class="reader-icon-btn" type="button" title="Vollbildmodus">
+        <button id="fullscreen-btn" class="reader-icon-btn reader-fullscreen-btn" type="button" title="Vollbildmodus">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 3 21 3 21 9" />
             <polyline points="9 21 3 21 3 15" />
@@ -389,7 +396,7 @@
     <!-- Bottom Scrubber Bar -->
     <footer class="reader-bottombar">
       <div class="scrubber-controls">
-        <button id="first-page-btn" class="reader-icon-btn" type="button" title="Zum Cover (Pos1)">
+        <button id="first-page-btn" class="reader-icon-btn scrubber-edge-btn" type="button" title="Zum Cover (Pos1)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polyline points="11 17 6 12 11 7" />
             <polyline points="18 17 13 12 18 7" />
@@ -411,7 +418,7 @@
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>
-        <button id="last-page-btn" class="reader-icon-btn" type="button" title="Zur letzten Seite (Ende)">
+        <button id="last-page-btn" class="reader-icon-btn scrubber-edge-btn" type="button" title="Zur letzten Seite (Ende)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polyline points="13 17 18 12 13 7" />
             <polyline points="6 17 11 12 6 7" />
@@ -579,29 +586,29 @@
     <div class="modal-card modal-edit">
       <div class="modal-header">
         <div>
-          <h2 id="install-modal-title">Folio als Tablet-App installieren</h2>
-          <p>Startet im Vollbild ohne Adressleiste und funktioniert auch offline.</p>
+          <h2 id="install-modal-title">Folio auf iPhone, iPad &amp; Android installieren</h2>
+          <p>Startet im Vollbild ohne Adressleiste, funktioniert offline und aktualisiert sich automatisch.</p>
         </div>
         <button class="modal-close-btn" id="close-install-modal" type="button" aria-label="Schließen">×</button>
       </div>
       <div class="install-guide-body">
         <div class="install-step-card">
-          <strong>iPad / iPhone (Safari)</strong>
+          <strong>iPhone &amp; iPad (iOS Safari)</strong>
           <ol>
-            <li>Tippe oben in Safari auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben).</li>
-            <li>Wähle <strong>„Zum Home-Bildschirm“</strong> aus.</li>
-            <li>Tippe auf <strong>„Hinzufügen“</strong> — fertig! Folio erscheint als App-Icon.</li>
+            <li>Öffne diesen Link in <strong>Safari</strong> (nicht in einer In-App-Vorschau).</li>
+            <li>Tippe auf das <strong>Teilen-Symbol</strong> (Quadrat mit Pfeil nach oben — auf dem iPhone unten in der Mitte, auf dem iPad oben).</li>
+            <li>Scrolle kurz nach unten und wähle <strong>„Zum Home-Bildschirm“</strong> → <strong>„Hinzufügen“</strong>.</li>
           </ol>
         </div>
         <div class="install-step-card">
-          <strong>Android-Tablet (Chrome / Edge)</strong>
+          <strong>Android-Handy &amp; Tablet (Chrome / Edge)</strong>
           <ol>
             <li>Tippe rechts oben auf das <strong>Menü (⋮)</strong>.</li>
             <li>Wähle <strong>„App installieren“</strong> bzw. <strong>„Zum Startbildschirm hinzufügen“</strong>.</li>
           </ol>
         </div>
         <div class="install-note">
-          <strong>Datenschutz &amp; Speicher:</strong> Alle PDFs, die du auf dem Tablet hinzufügst, bleiben ausschließlich im privaten Gerätespeicher (<code>IndexedDB</code>) und werden niemals an externe Server gesendet.
+          <strong>Datenschutz &amp; Updates:</strong> Deine eigenen PDFs bleiben privat im Gerätespeicher (<code>IndexedDB</code>). App-Updates und neue Standard-Bücher laden sich automatisch bei Internetverbindung oder per Klick auf <strong>„Aktualisieren“</strong>.
         </div>
       </div>
       <div class="modal-footer" style="padding: 14px 24px 20px;">
@@ -620,6 +627,13 @@
       <strong>PDF loslassen, um es als Buch hinzuzufügen</strong>
       <span>Wird privat auf diesem Gerät gespeichert</span>
     </div>
+  </div>
+
+  <!-- Floating Update Available Banner -->
+  <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
+    <span>Neue App-Version verfügbar!</span>
+    <button id="update-banner-btn" class="btn btn-primary btn-xs" type="button">Jetzt aktualisieren</button>
+    <button id="update-banner-dismiss" class="update-banner-close" type="button" aria-label="Schließen">×</button>
   </div>
 
   <!-- Toast Container -->
