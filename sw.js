@@ -1,9 +1,9 @@
 /**
- * Folio PWA Service Worker (v2 — Smartphone, Tablet & Desktop)
+ * Folio PWA Service Worker (v3 — Smartphone, Tablet & Desktop)
  * Cacht die App-Shell sowie geöffnete PDFs automatisch für echtes Offline-Lesen
  * und aktiviert neue App-Updates automatisch ohne Datenverlust (IndexedDB bleibt unberührt).
  */
-const CACHE_NAME = "folio-pwa-v2";
+const CACHE_NAME = "folio-pwa-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

@@ -1,7 +1,7 @@
 {
-  "name": "Folio — Digitale PDF-Buchbibliothek",
+  "name": "Folio — Digitale Buch- & PDF-Bibliothek",
   "short_name": "Folio",
-  "description": "Lies PDFs, Lehrbücher und Zeitschriften wie ein echtes Buch mit 3D-Umblätter-Animation — auch offline auf dem Tablet.",
+  "description": "Lies PDFs, Bücher, Zeitschriften und Dokumente wie ein echtes Buch mit 3D-Umblätter-Animation — auf Handy, Tablet und PC.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Folio" />
-  <meta name="description" content="Deine digitale PDF-Buchbibliothek mit 3D-Umblätter-Animation — auch offline als Tablet-App nutzbar." />
-  <title>Folio — Tablet PDF-Buchbibliothek &amp; Blätter-Reader</title>
+  <meta name="description" content="Deine digitale Buch- &amp; PDF-Bibliothek mit 3D-Umblätter-Animation — für Handy, Tablet und PC, auch offline nutzbar." />
+  <title>Folio — Digitale Buch- &amp; PDF-Bibliothek</title>
 
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -72,7 +72,7 @@
           </span>
           <span class="brand-text">
             <strong>Folio</strong>
-            <small>Tablet-Bibliothek</small>
+            <small>Buchbibliothek</small>
           </span>
         </a>
 
@@ -92,7 +92,7 @@
             <input
               id="search-input"
               type="search"
-              placeholder="Titel, Autor, Fachgebiet suchen…"
+              placeholder="Buch, Autor oder Thema suchen…"
               autocomplete="off"
               aria-label="Bibliothek durchsuchen"
             />
@@ -115,18 +115,18 @@
       <!-- Welcome Hero + Quick Dropzone -->
       <section class="hero-panel" aria-label="Willkommen und schneller PDF-Upload">
         <div class="hero-copy">
-          <div class="hero-eyebrow">Tablet Web-App · Offline-Lesesaal</div>
-          <h1>Lies deine PDFs überall wie ein echtes, gebundenes Buch.</h1>
+          <div class="hero-eyebrow">Persönliche Bibliothek · Offline verfügbar</div>
+          <h1>Deine PDFs — zum Umblättern wie ein echtes Buch.</h1>
           <p>
-            Öffne Fachbücher, Bauingenieur-Skripte, Lernbücher oder Zeitschriften mit geschmeidiger 3D-Umblätter-Animation.
-            Eigene PDFs werden direkt und privat auf deinem Tablet gespeichert — auch ohne Internetverbindung jederzeit griffbereit.
+            Lade beliebige Bücher, Zeitschriften, Lernunterlagen oder Dokumente hoch und lies sie mit geschmeidiger
+            3D-Umblätter-Animation. Alles bleibt privat auf deinem Gerät und ist auch ohne Internet jederzeit griffbereit.
           </p>
           <div class="hero-cta-row">
             <button id="hero-upload-btn" class="btn btn-primary btn-lg" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
               </svg>
-              Eigenes PDF hinzufügen
+              <span>PDF hinzufügen</span>
             </button>
             <button id="continue-reading-btn" class="btn btn-secondary btn-lg hidden" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -147,17 +147,17 @@
           </div>
           <div class="dropzone-text">
             <strong>PDF hierher ziehen oder antippen</strong>
-            <span>Wird privat im Gerätespeicher (IndexedDB) abgelegt</span>
+            <span>Wird privat auf deinem Gerät gespeichert</span>
           </div>
-          <div class="dropzone-meta">Kein Upload an Fremdserver · Sofort blätterbar · Offline lesbar</div>
+          <div class="dropzone-meta">Kein Server-Upload · Sofort blätterbar · Offline lesbar</div>
         </div>
       </section>
 
       <!-- Open Library-Inspired Category Strip ("Durch die Regale stöbern") -->
       <section class="category-section" aria-label="Kategorien und Regale">
         <div class="section-heading-row">
-          <h2>Durch die Regale stöbern</h2>
-          <span class="section-subtitle">Wähle ein Fachgebiet oder durchsuche deine gesamte Bibliothek</span>
+          <h2>Regale entdecken</h2>
+          <span class="section-subtitle">Stöbere nach Themen oder durchsuche deine gesamte Sammlung</span>
         </div>
         <div class="category-strip" id="category-strip" role="tablist" aria-label="Bücherregal Kategorien">
           <!-- Populated dynamically by app.js -->
@@ -217,7 +217,7 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span><strong>Folio Tablet-PWA</strong> — Offline-fähige PDF-Buchbibliothek mit 3D-Blätter-Engine</span>
+        <span><strong>Folio</strong> — Offline-fähige Buch- &amp; PDF-Bibliothek mit 3D-Blätter-Engine</span>
         <span id="footer-storage-note">Eigene PDFs werden dauerhaft &amp; privat im Gerätespeicher (IndexedDB) gespeichert.</span>
       </div>
     </footer>
@@ -344,8 +344,51 @@
             <line x1="3" y1="21" x2="10" y2="14" />
           </svg>
         </button>
+
+        <!-- Mobile Reader Settings ("Aa" Sheet Trigger — shown on phones) -->
+        <button id="reader-settings-btn" class="reader-btn reader-settings-btn" type="button" title="Darstellung, Zoom &amp; Ton" aria-expanded="false">
+          <span>Aa</span>
+        </button>
       </div>
     </header>
+
+    <!-- Mobile Reader Settings Sheet (Zoom, Theme, Sound, Bookmarks — spacious thumb-friendly panel) -->
+    <div id="mobile-settings-sheet" class="mobile-settings-sheet hidden" role="dialog" aria-label="Leseeinstellungen">
+      <div class="mss-header">
+        <strong>Leseeinstellungen</strong>
+        <button id="mss-close-btn" class="popover-close" type="button" aria-label="Schließen">×</button>
+      </div>
+      <div class="mss-section">
+        <span class="mss-label">Darstellung / Papier</span>
+        <div class="mss-theme-row">
+          <button class="mss-theme-chip theme-btn active" data-paper="original" type="button">
+            <span class="swatch swatch-day"></span>Tag
+          </button>
+          <button class="mss-theme-chip theme-btn" data-paper="sepia" type="button">
+            <span class="swatch swatch-sepia"></span>Sepia
+          </button>
+          <button class="mss-theme-chip theme-btn" data-paper="night" type="button">
+            <span class="swatch swatch-night"></span>Nacht
+          </button>
+        </div>
+      </div>
+      <div class="mss-section">
+        <span class="mss-label">Zoom</span>
+        <div class="mss-zoom-row">
+          <button id="mss-zoom-out" class="mss-action-btn" type="button">−</button>
+          <button id="mss-zoom-reset" class="mss-zoom-val" type="button">100%</button>
+          <button id="mss-zoom-in" class="mss-action-btn" type="button">+</button>
+        </div>
+      </div>
+      <div class="mss-section mss-row-between">
+        <span class="mss-label">Blättergeräusch</span>
+        <button id="mss-sound-toggle" class="mss-pill-toggle active" type="button">An</button>
+      </div>
+      <div class="mss-section">
+        <span class="mss-label">Gespeicherte Lesezeichen</span>
+        <div id="mss-bookmarks-list" class="mss-bookmarks-list"></div>
+      </div>
+    </div>
 
     <!-- Main Interactive Stage -->
     <div id="reader-stage" class="reader-stage" data-paper="original">
@@ -473,13 +516,13 @@
           <div class="upload-fields-col">
             <label class="form-field">
               <span>Buchtitel *</span>
-              <input id="upload-title" type="text" required placeholder="z. B. Baustatik II — Vorlesungsskript" maxlength="140" />
+              <input id="upload-title" type="text" required placeholder="z. B. Mein Buch, Magazin oder Skript" maxlength="140" />
             </label>
 
             <div class="form-row-2">
               <label class="form-field">
                 <span>Autor / Herausgeber</span>
-                <input id="upload-author" type="text" placeholder="z. B. Prof. Dr.-Ing. Müller" maxlength="100" />
+                <input id="upload-author" type="text" placeholder="z. B. Autor, Redaktion oder Verlag" maxlength="100" />
               </label>
 
               <label class="form-field">

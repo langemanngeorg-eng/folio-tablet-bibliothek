@@ -84,6 +84,14 @@ window.FolioReader = (() => {
     soundIconOff: document.getElementById("sound-icon-off"),
     fullscreenBtn: document.getElementById("fullscreen-btn"),
     gestureHint: document.getElementById("gesture-hint"),
+    settingsBtn: document.getElementById("reader-settings-btn"),
+    settingsSheet: document.getElementById("mobile-settings-sheet"),
+    mssCloseBtn: document.getElementById("mss-close-btn"),
+    mssZoomOut: document.getElementById("mss-zoom-out"),
+    mssZoomReset: document.getElementById("mss-zoom-reset"),
+    mssZoomIn: document.getElementById("mss-zoom-in"),
+    mssSoundToggle: document.getElementById("mss-sound-toggle"),
+    mssBookmarksList: document.getElementById("mss-bookmarks-list"),
   };
 
   function clamp(val, min, max) {
@@ -144,6 +152,39 @@ window.FolioReader = (() => {
     el.soundToggleBtn.classList.toggle("active", on);
     el.soundIconOn.classList.toggle("hidden", !on);
     el.soundIconOff.classList.toggle("hidden", on);
+    if (el.mssSoundToggle) {
+      el.mssSoundToggle.classList.toggle("active", on);
+      el.mssSoundToggle.textContent = on ? "An" : "Aus";
+    }
+  }
+
+  function closeMobileSettings() {
+    if (!el.settingsSheet) return;
+    el.settingsSheet.classList.add("hidden");
+    el.settingsBtn?.classList.remove("active");
+    el.settingsBtn?.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleMobileSettings() {
+    if (!el.settingsSheet) return;
+    const isHidden = el.settingsSheet.classList.contains("hidden");
+    if (isHidden) {
+      el.view.classList.remove("chrome-hidden");
+      closeThumbsDrawer();
+      el.settingsSheet.classList.remove("hidden");
+      el.settingsBtn?.classList.add("active");
+      el.settingsBtn?.setAttribute("aria-expanded", "true");
+    } else {
+      closeMobileSettings();
+    }
+  }
+
+  function toggleMobileChrome() {
+    if (el.settingsSheet && !el.settingsSheet.classList.contains("hidden")) {
+      closeMobileSettings();
+      return;
+    }
+    el.view.classList.toggle("chrome-hidden");
   }
 
   /* ---------- Zoom ---------- */
@@ -151,7 +192,9 @@ window.FolioReader = (() => {
     const clamped = Math.max(0.75, Math.min(2.5, Math.round(newZoom * 100) / 100));
     state.zoom = clamped;
     el.zoomLayer.style.transform = `scale(${clamped})`;
-    el.zoomResetBtn.textContent = `${Math.round(clamped * 100)}%`;
+    const pctText = `${Math.round(clamped * 100)}%`;
+    el.zoomResetBtn.textContent = pctText;
+    if (el.mssZoomReset) el.mssZoomReset.textContent = pctText;
     el.viewport.classList.toggle("zoomed", clamped > 1.02);
 
     // Re-render current visible pages crisper when zooming in past 130%
@@ -840,12 +883,14 @@ window.FolioReader = (() => {
         );
         const elapsed = performance.now() - finishedDrag.startTime;
 
-        // Short tap/click on outer 22% edges turns forward/backward cleanly
+        // Short tap/click on outer 22% edges turns forward/backward; center tap on phone toggles chrome
         if (totalDist < 12 && elapsed < 420) {
           if (finishedDrag.relX >= 0.78 && currentIdx < state.numPages - 1) {
             animateTurn("next");
           } else if (finishedDrag.relX <= 0.22 && currentIdx > 0) {
             animateTurn("prev");
+          } else if (isPhoneViewport()) {
+            toggleMobileChrome();
           }
         }
         return;
@@ -1272,19 +1317,22 @@ window.FolioReader = (() => {
       el.bookmarkCountBadge.classList.add("hidden");
     }
 
-    // Popover items
-    if (list.length === 0) {
-      el.bookmarksPopoverList.innerHTML = `<div class="bookmark-empty">Noch keine Lesezeichen gesetzt.</div>`;
-    } else {
-      el.bookmarksPopoverList.innerHTML = list
-        .map(
-          (p) => `
+    // Popover & Mobile Settings Sheet items
+    const bookmarkHtml =
+      list.length === 0
+        ? `<div class="bookmark-empty">Noch keine Lesezeichen gesetzt.</div>`
+        : list
+            .map(
+              (p) => `
           <button class="bookmark-item-btn" data-jump-page="${p}" type="button">
             <span>Seite ${p}</span>
             <span>Springen →</span>
           </button>`
-        )
-        .join("");
+            )
+            .join("");
+    el.bookmarksPopoverList.innerHTML = bookmarkHtml;
+    if (el.mssBookmarksList) {
+      el.mssBookmarksList.innerHTML = bookmarkHtml;
     }
 
     // Scrubber markers
@@ -1451,7 +1499,9 @@ window.FolioReader = (() => {
     el.title.textContent = book.title;
     el.subtitle.textContent = `${book.author || "Unbekannt"} · Wird geladen…`;
     el.gestureHint.classList.remove("faded");
+    el.view.classList.remove("chrome-hidden");
     closeThumbsDrawer();
+    closeMobileSettings();
     el.bookmarksPopover.classList.add("hidden");
 
     applyPaperTheme(state.paperTheme);
@@ -1525,6 +1575,8 @@ window.FolioReader = (() => {
       document.exitFullscreen().catch(() => {});
     }
     closeThumbsDrawer();
+    closeMobileSettings();
+    el.view.classList.remove("chrome-hidden");
     el.bookmarksPopover.classList.add("hidden");
     el.view.classList.add("hidden");
     el.view.setAttribute("aria-hidden", "true");
@@ -1629,7 +1681,33 @@ window.FolioReader = (() => {
     }
   });
 
-  // Close popover on outside click
+  // Mobile Reader Settings Sheet ("Aa") wiring
+  el.settingsBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleMobileSettings();
+  });
+  el.mssCloseBtn?.addEventListener("click", closeMobileSettings);
+  el.mssZoomIn?.addEventListener("click", () => applyZoom(state.zoom + 0.15));
+  el.mssZoomOut?.addEventListener("click", () => applyZoom(state.zoom - 0.15));
+  el.mssZoomReset?.addEventListener("click", () => applyZoom(1));
+  el.mssSoundToggle?.addEventListener("click", () => {
+    if (window.FolioAudio) {
+      window.FolioAudio.toggle();
+      syncSoundUI();
+      if (window.FolioAudio.isEnabled()) {
+        window.FolioAudio.playPageFlip(false);
+      }
+    }
+  });
+  el.mssBookmarksList?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-jump-page]");
+    if (btn) {
+      jumpToPage(Number(btn.dataset.jumpPage), false);
+      closeMobileSettings();
+    }
+  });
+
+  // Close popovers on outside click
   document.addEventListener("click", (e) => {
     if (
       state.isOpen &&
@@ -1638,6 +1716,15 @@ window.FolioReader = (() => {
       !el.bookmarkListBtn.contains(e.target)
     ) {
       el.bookmarksPopover.classList.add("hidden");
+    }
+    if (
+      state.isOpen &&
+      el.settingsSheet &&
+      !el.settingsSheet.classList.contains("hidden") &&
+      !el.settingsSheet.contains(e.target) &&
+      !el.settingsBtn?.contains(e.target)
+    ) {
+      closeMobileSettings();
     }
   });
 
