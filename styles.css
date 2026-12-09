@@ -2848,9 +2848,21 @@ body {
 .hero-copy,
 .hero-cta-row,
 .category-section,
-.shelf-panel {
+.shelf-panel,
+.books-container,
+.books-shelf-grid,
+.book-shelf-card,
+.book-cover-stage,
+.book-shelf-meta {
   min-width: 0;
   max-width: 100%;
+}
+
+.library-view,
+.main-container,
+.hero-panel,
+.shelf-panel {
+  width: 100%;
 }
 
 .shelf-panel {
@@ -3415,8 +3427,15 @@ body {
 
   .shelf-controls {
     width: 100%;
+    min-width: 0;
     justify-content: space-between;
+    flex-wrap: nowrap;
     gap: 8px;
+  }
+
+  .sort-control {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .sort-control span {
@@ -3424,27 +3443,42 @@ body {
   }
 
   .sort-control select {
-    font-size: 0.84rem;
-    padding: 7px 10px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    font-size: 0.82rem;
+    padding: 7px 8px;
+  }
+
+  .view-toggle {
+    flex-shrink: 0;
+  }
+
+  .view-btn {
+    padding: 6px 9px;
+  }
+
+  .view-btn span {
+    display: none;
   }
 
   .books-shelf-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px 12px;
+    gap: 20px 10px;
   }
 
   .book-cover-stage {
-    padding: 4px 4px 12px;
+    padding: 4px 2px 12px;
   }
 
   .book-cover-stage::after {
-    left: -6px;
-    right: -6px;
+    left: -5px;
+    right: -5px;
     height: 10px;
   }
 
   .book-cover-frame {
-    max-width: 152px;
+    max-width: 146px;
   }
 
   .book-shelf-meta {
@@ -3452,7 +3486,7 @@ body {
   }
 
   .book-shelf-title {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     min-height: 2.5em;
   }
 
@@ -3463,13 +3497,16 @@ body {
   .book-shelf-pills {
     flex-wrap: nowrap;
     gap: 4px;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .book-shelf-pills .mini-tag {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 100%;
+    min-width: 0;
+    flex: 0 1 auto;
   }
 
   .book-shelf-pills > span:last-child {
@@ -3478,8 +3515,13 @@ body {
   }
 
   .book-read-btn {
-    padding: 8px 8px;
-    font-size: 0.8rem;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .book-list-card {

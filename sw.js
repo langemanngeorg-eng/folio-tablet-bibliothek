@@ -3,7 +3,7 @@
  * Cacht die App-Shell sowie geöffnete PDFs automatisch für echtes Offline-Lesen
  * und aktiviert neue App-Updates automatisch ohne Datenverlust (IndexedDB bleibt unberührt).
  */
-const CACHE_NAME = "folio-pwa-v3";
+const CACHE_NAME = "folio-pwa-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
